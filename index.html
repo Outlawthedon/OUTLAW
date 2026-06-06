@@ -9256,15 +9256,25 @@ function exportSite() {
       html = html.replace('</body>', lsLines + '</body>');
 
       // 6. Download as index.html
-      const blob = new Blob([html], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      try {
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.setAttribute('download', 'index.html');
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 2000);
+      } catch(dlErr) {
+        // Fallback: open in new tab so user can save manually
+        const blob2 = new Blob([html], { type: 'text/html' });
+        const url2 = URL.createObjectURL(blob2);
+        window.open(url2, '_blank');
+      }
 
       btn.textContent = '✓ Exported!';
       btn.style.background = '#0071e3';
